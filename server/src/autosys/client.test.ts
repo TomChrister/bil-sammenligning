@@ -17,8 +17,8 @@ beforeEach(() => {
   vi.stubEnv("AUTOSYS_HOST", "https://autosys.example");
   vi.stubEnv("AUTOSYS_API_KEY", "hemmelig");
   // Uten Redis og utenfor Vercel telles kvoten i minnet, uten fetch.
-  vi.stubEnv("KV_REST_API_URL", "");
-  vi.stubEnv("KV_REST_API_TOKEN", "");
+  vi.stubEnv("BILMATCH_TELLER_KV_REST_API_URL", "");
+  vi.stubEnv("BILMATCH_TELLER_KV_REST_API_TOKEN", "");
   vi.stubEnv("VERCEL", "");
 });
 

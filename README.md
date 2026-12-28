@@ -69,7 +69,7 @@ Miljøvariabler som må settes i Vercel-prosjektet:
 
 - `AUTOSYS_HOST`
 - `AUTOSYS_API_KEY`
-- `KV_REST_API_URL` og `KV_REST_API_TOKEN`, som settes automatisk når Upstash
+- `BILMATCH_TELLER_KV_REST_API_URL` og `BILMATCH_TELLER_KV_REST_API_TOKEN`, som settes automatisk når Upstash
   Redis kobles til prosjektet under Storage. Uten disse nekter serveren oppslag
   på Vercel, fordi døgngrensen for Autosys-kall (`server/src/autosys/dailyQuota.ts`)
   ikke kan telles. Lokalt telles det i minnet.
