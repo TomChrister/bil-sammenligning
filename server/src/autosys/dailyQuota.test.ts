@@ -16,8 +16,8 @@ afterEach(() => {
 
 describe("taKvote", () => {
   it("slipper gjennom kall under grensen og teller med INCR + EXPIRE i Redis", async () => {
-    vi.stubEnv("KV_REST_API_URL", "https://redis.example");
-    vi.stubEnv("KV_REST_API_TOKEN", "hemmelig");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_URL", "https://redis.example");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_TOKEN", "hemmelig");
     const fetchMock = mockRedisSvar([{ result: 1 }, { result: 1 }]);
 
     await expect(taKvote()).resolves.toBeUndefined();
@@ -32,40 +32,40 @@ describe("taKvote", () => {
   });
 
   it("stopper når døgngrensen er passert", async () => {
-    vi.stubEnv("KV_REST_API_URL", "https://redis.example");
-    vi.stubEnv("KV_REST_API_TOKEN", "hemmelig");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_URL", "https://redis.example");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_TOKEN", "hemmelig");
     mockRedisSvar([{ result: DAILY_LIMIT + 1 }, { result: 1 }]);
 
     await expect(taKvote()).rejects.toBeInstanceOf(KvoteBruktOpp);
   });
 
   it("nekter når Redis svarer med feil, i stedet for å slippe kallet gjennom", async () => {
-    vi.stubEnv("KV_REST_API_URL", "https://redis.example");
-    vi.stubEnv("KV_REST_API_TOKEN", "hemmelig");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_URL", "https://redis.example");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_TOKEN", "hemmelig");
     mockRedisSvar({ error: "nede" }, 500);
 
     await expect(taKvote()).rejects.toBeInstanceOf(KvoteUtilgjengelig);
   });
 
   it("nekter når Redis ikke kan nås", async () => {
-    vi.stubEnv("KV_REST_API_URL", "https://redis.example");
-    vi.stubEnv("KV_REST_API_TOKEN", "hemmelig");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_URL", "https://redis.example");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_TOKEN", "hemmelig");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
 
     await expect(taKvote()).rejects.toBeInstanceOf(KvoteUtilgjengelig);
   });
 
   it("nekter på Vercel når Redis-variablene mangler", async () => {
-    vi.stubEnv("KV_REST_API_URL", "");
-    vi.stubEnv("KV_REST_API_TOKEN", "");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_URL", "");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_TOKEN", "");
     vi.stubEnv("VERCEL", "1");
 
     await expect(taKvote()).rejects.toBeInstanceOf(KvoteUtilgjengelig);
   });
 
   it("teller i minnet lokalt uten Redis", async () => {
-    vi.stubEnv("KV_REST_API_URL", "");
-    vi.stubEnv("KV_REST_API_TOKEN", "");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_URL", "");
+    vi.stubEnv("BILMATCH_TELLER_KV_REST_API_TOKEN", "");
     vi.stubEnv("VERCEL", "");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

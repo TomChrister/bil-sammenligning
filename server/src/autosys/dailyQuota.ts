@@ -5,7 +5,7 @@
  * noen som bruker mange IP-adresser, så denne telleren er siste skanse: ved
  * DAILY_LIMIT stopper vi selv, med margin, før kvoten er brukt opp for alle.
  *
- * Telleren ligger i Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN). På
+ * Telleren ligger i Upstash Redis (BILMATCH_TELLER_KV_REST_API_URL / BILMATCH_TELLER_KV_REST_API_TOKEN). På
  * Vercel nekter vi oppslag hvis Redis mangler eller ikke svarer, i stedet for å
  * slippe kall gjennom uten telling. Lokalt, uten Redis, telles det i minnet.
  */
@@ -68,14 +68,14 @@ const minneteller = new Map<string, number>();
 /** Teller ett Autosys-kall. Kaster hvis døgngrensen er nådd eller telleren ikke virker. */
 export async function taKvote(): Promise<void> {
   const key = dagsnokkel();
-  const url = process.env.KV_REST_API_URL;
-  const token = process.env.KV_REST_API_TOKEN;
+  const url = process.env.BILMATCH_TELLER_KV_REST_API_URL;
+  const token = process.env.BILMATCH_TELLER_KV_REST_API_TOKEN;
 
   let antall: number;
   if (url && token) {
     antall = await tellIRedis(url, token, key);
   } else if (process.env.VERCEL) {
-    throw new KvoteUtilgjengelig("KV_REST_API_URL/KV_REST_API_TOKEN er ikke satt");
+    throw new KvoteUtilgjengelig("BILMATCH_TELLER_KV_REST_API_URL/BILMATCH_TELLER_KV_REST_API_TOKEN er ikke satt");
   } else {
     antall = (minneteller.get(key) ?? 0) + 1;
     minneteller.clear();
